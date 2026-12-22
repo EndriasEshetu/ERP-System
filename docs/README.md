@@ -4,6 +4,7 @@ Welcome to the engineering and architecture documentation for **ERP-System**, a 
 
 > **Status Legend**
 > Every capability, schema model, contract, and rule in these documents is tagged with one of:
+>
 > - **Implemented** — Built and present in the repository today.
 > - **Partial** — Partially built or missing required security/validation/integration pieces.
 > - **Proposed** — Agreed or designed target state not yet implemented in code.
@@ -20,7 +21,7 @@ Welcome to the engineering and architecture documentation for **ERP-System**, a 
 7. [07 - API Conventions](./07-api-conventions.md) — Routing, response envelopes, validation, error handling, and current compliance gaps.
 8. [08 - Business Workflows](./08-business-workflows.md) — Sales-to-Invoice and Purchase-to-Stock workflows, agreed rules, missing guards, and open questions.
 9. [09 - UI Guidelines](./09-ui-guidelines.md) — Design-first policy, design brief, current unapproved screens, and MVP screen inventory.
-10. [10 - Development Workflow](./10-development-workflow.md) — Local setup, Git branching (`feature/*` → `develop`), PR reviews, and testing strategy.
+10. [10 - Development Workflow](./10-development-workflow.md) — Local setup, Git branching (`feature/*` → `main`), PR reviews, and testing strategy.
 11. [11 - Roadmap and Tasks](./11-roadmap-and-tasks.md) — Prioritized build order for Endrias and Kenenisa, blocking dependencies, and done criteria.
 12. [12 - Decisions and Open Questions](./12-decisions.md) — Architectural decisions log, rationale, and unresolved questions.
 
