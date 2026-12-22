@@ -3,7 +3,14 @@
 ## 1. Architectural Style
 **Status:** `Implemented` (Foundation) / `Partial` (Module Enforcement)
 
-ERP-System is a **Modular Monolith** deployed as a single backend API (`apps/api`) and a single-page web frontend (`apps/web`) inside an npm-workspaces monorepo. Business capabilities are separated into domain modules under `apps/api/src/modules/*` and `apps/web/src/modules/*`, sharing TypeScript contracts via `packages/shared`.
+ERP-System is a **Modular Monolith** deployed as a single backend API (`apps/api`) and a single-page web frontend (`apps/web`) inside an npm-workspaces monorepo. Business capabilities are separated into domain modules under `apps/api/src/modules/*` and `apps/web/src/modules/*`, sharing TypeScript contracts via `packages/shared`. This approach is simpler for a two-developer team than microservices while preserving clear module boundaries for future extraction if needed.
+
+| Layer | Responsibility | Main Technologies / Concerns |
+| :--- | :--- | :--- |
+| **Presentation** | What users see and interact with | React 18, TypeScript, Tailwind CSS, approved UI designs |
+| **Application** | APIs, business rules, workflows, authorization | Node.js, Express, TypeScript |
+| **Data** | Business records, relationships, consistency | PostgreSQL 16, Prisma ORM |
+| **Infrastructure** | Deployment, security, backups, monitoring | Docker, hosting, CI/CD, secrets, observability |
 
 ## 2. Monorepo Layout
 
@@ -81,12 +88,11 @@ sequenceDiagram
     H-->>C: Standard ApiResponse envelope
 ```
 
-## 5. Differences Between Repo and `ERP_System_Project_Overview.docx`
+## 5. Current Architectural & Structural Gaps (`Partial`)
 
-| Area | Overview Proposal | Actual Repository State |
+| Area | Target Architecture | Current Repository State |
 | :--- | :--- | :--- |
-| API internal layers | `src/core/`, `src/infrastructure/`, `src/middleware/`, `src/modules/` | Only `src/config/`, `src/database/`, `src/middleware/`, `src/modules/`, `src/shared/` exist. |
-| Shared packages | `packages/shared`, `packages/config`, `packages/validation` | `packages/validation` does not exist; Zod schemas live in `apps/api/src/modules/auth/auth.validation.ts`. |
-| Root `infrastructure/` | Deployment & Docker configs under `/infrastructure` | Directory does not exist; only root `docker-compose.yml` exists. |
-| Module granularity | `products` and `purchasing` | Split into `uom`, `categories`, `products`, `warehouses`, `suppliers`, `purchases`, `notifications`, `dashboard`. |
-| Cross-module stock writes | Inventory owns all stock mutations | `purchase.service.ts` directly writes to `StockLevel` and `StockMovement` inside its own transaction instead of calling `inventoryService`. |
+| API internal layers | Structured `core/`, `infrastructure/`, `middleware/`, `modules/` layers | `src/config/`, `src/database/`, `src/middleware/`, `src/modules/`, `src/shared/` exist (`core/` and `infrastructure/` do not). |
+| Shared validation | Reusable Zod validation definitions (`packages/validation` or shared module) | `packages/validation` does not exist; Zod schemas live only in `apps/api/src/modules/auth/auth.validation.ts`. |
+| Deployment & infra | Deployment and Docker configs under `/infrastructure` | `/infrastructure` directory does not exist; only root `docker-compose.yml` exists. |
+| Cross-module stock writes | Inventory owns all `StockLevel` and `StockMovement` mutations | `purchase.service.ts` directly writes to `StockLevel` and `StockMovement` inside its own transaction instead of calling `inventoryService`. |

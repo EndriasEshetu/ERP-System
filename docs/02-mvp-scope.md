@@ -1,6 +1,6 @@
 # 02 - MVP Scope
 
-This document defines the Minimum Viable Product (MVP) scope derived from [ERP_System_Project_Overview.docx](./source/ERP_System_Project_Overview.docx) and team decisions.
+This document defines the Minimum Viable Product (MVP) scope based on team decisions and platform goals.
 
 ## 1. Core Platform Capabilities (MVP)
 
@@ -30,7 +30,7 @@ This document defines the Minimum Viable Product (MVP) scope derived from [ERP_S
 ## 3. Explicitly Deferred (Post-MVP)
 **Status:** `Proposed` (Deferred)
 
-The following modules from [ERP_System_Project_Overview.docx](./source/ERP_System_Project_Overview.docx) are **out of scope** for the MVP and must not be started until the MVP is stable:
+The following expansion modules are **out of scope** for the MVP and must not be started until the MVP is stable and the team formally agrees to expand priorities:
 - Accounting and Finance (general ledger, expenses, financial statements)
 - Human Resources and Payroll
 - Project Management

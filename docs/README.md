@@ -24,7 +24,6 @@ Welcome to the engineering and architecture documentation for **ERP-System**, a 
 11. [11 - Roadmap and Tasks](./11-roadmap-and-tasks.md) — Prioritized build order for Endrias and Kenenisa, blocking dependencies, and done criteria.
 12. [12 - Decisions and Open Questions](./12-decisions.md) — Architectural decisions log, rationale, and unresolved questions.
 
-## Source & Legacy Documents
+## Legacy Documents
 
-- Planning source: [ERP_System_Project_Overview.docx](./source/ERP_System_Project_Overview.docx) (preserved unchanged).
 - Legacy onboarding guide: [DEVELOPMENT.md](./DEVELOPMENT.md) (merged into [10 - Development Workflow](./10-development-workflow.md)).

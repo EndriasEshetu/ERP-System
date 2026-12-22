@@ -4,8 +4,8 @@
 
 ### Current State (`Partial` — Critical Security Gap)
 - Database tables include `organizationId` and composite unique keys/indexes.
-- However, [tenant.middleware.ts](file:///c:/Projects/ERP-System/apps/api/src/middleware/tenant.middleware.ts) trusts an unverified `x-organization-id` request header and falls back to `DEFAULT_ORG_ID` (`00000000-0000-0000-0000-000000000001`).
-- [catalog.service.ts](file:///c:/Projects/ERP-System/apps/web/src/services/catalog.service.ts) and [operations.service.ts](file:///c:/Projects/ERP-System/apps/web/src/services/operations.service.ts) hardcode that default UUID in request headers.
+- However, [tenant.middleware.ts](../apps/api/src/middleware/tenant.middleware.ts) trusts an unverified `x-organization-id` request header and falls back to `DEFAULT_ORG_ID` (`00000000-0000-0000-0000-000000000001`).
+- [catalog.service.ts](../apps/web/src/services/catalog.service.ts) and [operations.service.ts](../apps/web/src/services/operations.service.ts) hardcode that default UUID in request headers.
 - All 9 business routers (`uom`, `categories`, `products`, `warehouses`, `inventory`, `suppliers`, `purchases`, `notifications`, `dashboard`) lack `requireAuth`.
 
 ### Target State (`Proposed` — Priority #1)
@@ -22,9 +22,9 @@ Per **Decision #2 (One organization per user)**:
    - Every `find*`, `update*`, and `delete*` Prisma query on tenant-scoped models must include `organizationId` in the `where` clause (avoiding bare `{ where: { id } }` mutations).
 
 ## 2. Authentication & Session Security (`Implemented`)
-- Password hashing: `bcryptjs` with 12 salt rounds ([auth.hasher.ts](file:///c:/Projects/ERP-System/apps/api/src/modules/auth/auth.hasher.ts)).
-- Session tokens: 32 random bytes (`crypto.randomBytes`), SHA-256 hashed in `sessions.token_hash`, stored in `httpOnly`, `sameSite: 'lax'` cookie (`secure` in production) ([auth.session-utils.ts](file:///c:/Projects/ERP-System/apps/api/src/modules/auth/auth.session-utils.ts), [auth.cookie.ts](file:///c:/Projects/ERP-System/apps/api/src/modules/auth/auth.cookie.ts)).
-- Rate limiting: 25 requests per 15 minutes on `/auth/login` and `/auth/register` ([auth.limiter.ts](file:///c:/Projects/ERP-System/apps/api/src/modules/auth/auth.limiter.ts)).
+- Password hashing: `bcryptjs` with 12 salt rounds ([auth.hasher.ts](../apps/api/src/modules/auth/auth.hasher.ts)).
+- Session tokens: 32 random bytes (`crypto.randomBytes`), SHA-256 hashed in `sessions.token_hash`, stored in `httpOnly`, `sameSite: 'lax'` cookie (`secure` in production) ([auth.session-utils.ts](../apps/api/src/modules/auth/auth.session-utils.ts), [auth.cookie.ts](../apps/api/src/modules/auth/auth.cookie.ts)).
+- Rate limiting: 25 requests per 15 minutes on `/auth/login` and `/auth/register` ([auth.limiter.ts](../apps/api/src/modules/auth/auth.limiter.ts)).
 
 ## 3. Role-Based Access Control (RBAC) (`Proposed`)
 
@@ -36,6 +36,8 @@ Per **Decision #2 (One organization per user)**:
 - Middleware: `requirePermission('module:action')` placed after `requireAuth` and `tenantContext`.
 
 ### Proposed Initial Permission Matrix (`Proposed` / `Undecided` for final sign-off)
+
+*(Note: A `Platform Administrator` role for cross-tenant platform operations is `Undecided` / deferred until SaaS hosting is configured.)*
 
 | Module / Capability | Org Admin | Sales Manager | Sales Rep | Warehouse Manager | Purchasing Officer |
 | :--- | :---: | :---: | :---: | :---: | :---: |

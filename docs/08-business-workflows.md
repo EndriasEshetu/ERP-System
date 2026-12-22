@@ -51,7 +51,7 @@ flowchart LR
 | Rule | Current Code State | Target Rule (`Proposed`) |
 | :--- | :--- | :--- |
 | **Purchase Request Handoff** | `Proposed` (Not built) | Endrias's `PurchaseRequest` (`DRAFT` → `SUBMITTED` → `APPROVED`) converts into Kenenisa's `DRAFT` `PurchaseOrder` (Decision #7). |
-| **PO State Transitions** | `Partial` — `updateStatus` allows any status to any status ([purchase.service.ts](file:///c:/Projects/ERP-System/apps/api/src/modules/purchases/purchase.service.ts#L204-L246)). | Enforce valid transitions: `DRAFT` → `SUBMITTED` → `APPROVED` → (`PARTIALLY_RECEIVED` → `COMPLETED`), or `CANCELLED` before receiving. |
+| **PO State Transitions** | `Partial` — `updateStatus` allows any status to any status ([purchase.service.ts](../apps/api/src/modules/purchases/purchase.service.ts#L204-L246)). | Enforce valid transitions: `DRAFT` → `SUBMITTED` → `APPROVED` → (`PARTIALLY_RECEIVED` → `COMPLETED`), or `CANCELLED` before receiving. |
 | **Approved-Only Receiving** | `Partial` — `receiveGoods` only blocks `CANCELLED` and `COMPLETED`; allows receiving `DRAFT`/`SUBMITTED` POs. | **Decision #5:** Goods can be received **only** when PO status is `APPROVED` or `PARTIALLY_RECEIVED`. |
 | **Over-Receiving & Partial Receipts** | `Partial` — Partial receipts work, but `receiveGoods` does not block `receivedQty > orderedQty`, `qty <= 0`, or unknown `productId`s. | **Decision #5:** Allow partial receipts (`PARTIALLY_RECEIVED`), but **block over-receiving** (`existingReceived + incomingQty > orderedQty`) and reject `qty <= 0` or items not on the PO. |
 | **Inventory Boundary** | `Partial` — `purchase.service.ts` writes directly to `StockLevel` and `StockMovement`. | Delegate to `inventoryService.receiveStock(tx, ...)` inside the same transaction. |

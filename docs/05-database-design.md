@@ -1,6 +1,6 @@
 # 05 - Database Design
 
-**Database:** PostgreSQL 16 via Prisma ORM ([schema.prisma](file:///c:/Projects/ERP-System/apps/api/prisma/schema.prisma)).  
+**Database:** PostgreSQL 16 via Prisma ORM ([schema.prisma](../apps/api/prisma/schema.prisma)).  
 **Migrations Status:** `Proposed` (Missing) — `apps/api/prisma/migrations/` does not exist yet. Creating the initial migration is part of the first roadmap priority.
 
 ## 1. Existing Schema (`Implemented`)

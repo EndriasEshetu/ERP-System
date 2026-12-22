@@ -28,7 +28,7 @@ Modules must communicate through **exported service interfaces and shared DTOs i
 ## 3. Cross-Module Contracts
 
 ### A. Sales ↔ Inventory Contract
-- `checkAvailability(organizationId, { productId, warehouseId?, requiredQty })` — `Implemented` in [inventory.service.ts](file:///c:/Projects/ERP-System/apps/api/src/modules/inventory/inventory.service.ts).
+- `checkAvailability(organizationId, { productId, warehouseId?, requiredQty })` — `Implemented` in [inventory.service.ts](../apps/api/src/modules/inventory/inventory.service.ts).
 - `reserveStock(tx, organizationId, warehouseId, items[])` — `Proposed`. Increments `StockLevel.reservedQty` atomically when a `SalesOrder` is confirmed (Decision #3). Fails if `quantityOnHand - reservedQty < qty`.
 - `releaseReservation(tx, organizationId, warehouseId, items[])` — `Proposed`. Decrements `StockLevel.reservedQty` when a confirmed `SalesOrder` is cancelled (Decision #3).
 - `fulfillDelivery(tx, organizationId, userId, warehouseId, referenceNumber, items[])` — `Proposed`. Atomically decrements both `reservedQty` and `quantityOnHand` and records a `DELIVERY` row in `StockMovement` (Decision #3 & #4).
@@ -40,7 +40,7 @@ Modules must communicate through **exported service interfaces and shared DTOs i
 2. **Handoff Trigger:** Only an `APPROVED` `PurchaseRequest` can be converted into a `DRAFT` `PurchaseOrder` (or linked to one).
 3. **Contract:**
    - `purchaseRequestService.getApprovedForConversion(organizationId, prId)` returns validated PR header + line items (`productId`, `requestedQty`, `uomId`).
-   - `purchaseService.createFromRequest(organizationId, userId, { purchaseRequestId, supplierId, items })` creates a `DRAFT` `PurchaseOrder` referencing `purchaseRequestId`, and calls `purchaseRequestService.markConverted(tx, organizationId, prId)` within the same transaction so a PR cannot be converted twice without explicit policy.
+   - `purchaseService.createFromRequest(tx, organizationId, userId, input)` (owned by Kenenisa; input contract agreed with Endrias in `@erp/shared` as `CreatePurchaseOrderFromRequestInput`: `{ purchaseRequestId, supplierId, expectedDate?, notes?, items: [{ productId, orderedQty, unitPrice }] }`) creates a `DRAFT` `PurchaseOrder` referencing `purchaseRequestId`, and `purchaseRequestService.markConverted(tx, organizationId, prId)` marks the PR converted within the same transaction so a PR cannot be converted twice without explicit policy.
    - Open questions on PR→PO splitting/merging are tracked in [12 - Decisions](./12-decisions.md).
 
 ### C. Purchasing ↔ Inventory Contract
