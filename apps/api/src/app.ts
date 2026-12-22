@@ -7,6 +7,7 @@ import { env } from './config/env.config.js';
 import { requestLogger } from './middleware/requestLogger.middleware.js';
 import { errorHandler } from './middleware/errorHandler.middleware.js';
 import { authenticate } from './middleware/authenticate.middleware.js';
+import { requireAuth } from './middleware/requireAuth.middleware.js';
 import { tenantContext } from './middleware/tenant.middleware.js';
 
 // Routers
@@ -45,21 +46,20 @@ export function createApp(): Express {
   // Authentication session resolution (attaches req.user & req.sessionId if valid cookie)
   app.use(authenticate);
 
-  // Multi-tenancy Scoping Middleware (applies to all downstream routes)
-  app.use(tenantContext);
-
-  // API Routes
+  // Public API Routes
   app.use(`${env.API_PREFIX}/health`, healthRouter);
   app.use(`${env.API_PREFIX}/auth`, authRouter);
-  app.use(`${env.API_PREFIX}/uom`, uomRouter);
-  app.use(`${env.API_PREFIX}/categories`, categoryRouter);
-  app.use(`${env.API_PREFIX}/products`, productRouter);
-  app.use(`${env.API_PREFIX}/warehouses`, warehouseRouter);
-  app.use(`${env.API_PREFIX}/inventory`, inventoryRouter);
-  app.use(`${env.API_PREFIX}/suppliers`, supplierRouter);
-  app.use(`${env.API_PREFIX}/purchases`, purchaseRouter);
-  app.use(`${env.API_PREFIX}/notifications`, notificationRouter);
-  app.use(`${env.API_PREFIX}/dashboard`, dashboardRouter);
+
+  // Protected Business Routes (requireAuth before tenantContext)
+  app.use(`${env.API_PREFIX}/uom`, requireAuth, tenantContext, uomRouter);
+  app.use(`${env.API_PREFIX}/categories`, requireAuth, tenantContext, categoryRouter);
+  app.use(`${env.API_PREFIX}/products`, requireAuth, tenantContext, productRouter);
+  app.use(`${env.API_PREFIX}/warehouses`, requireAuth, tenantContext, warehouseRouter);
+  app.use(`${env.API_PREFIX}/inventory`, requireAuth, tenantContext, inventoryRouter);
+  app.use(`${env.API_PREFIX}/suppliers`, requireAuth, tenantContext, supplierRouter);
+  app.use(`${env.API_PREFIX}/purchases`, requireAuth, tenantContext, purchaseRouter);
+  app.use(`${env.API_PREFIX}/notifications`, requireAuth, tenantContext, notificationRouter);
+  app.use(`${env.API_PREFIX}/dashboard`, requireAuth, tenantContext, dashboardRouter);
 
   // 404 Not Found Handler
   app.use((req: Request, res: Response<ApiErrorResponse>) => {
