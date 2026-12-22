@@ -1,14 +1,17 @@
 import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { ApiErrorResponse, HTTP_STATUS } from '@erp/shared';
 import { env } from './config/env.config.js';
 import { requestLogger } from './middleware/requestLogger.middleware.js';
 import { errorHandler } from './middleware/errorHandler.middleware.js';
+import { authenticate } from './middleware/authenticate.middleware.js';
 import { tenantContext } from './middleware/tenant.middleware.js';
 
 // Routers
 import { healthRouter } from './modules/health/health.router.js';
+import { authRouter } from './modules/auth/auth.router.js';
 import { uomRouter } from './modules/uom/uom.router.js';
 import { categoryRouter } from './modules/categories/category.router.js';
 import { productRouter } from './modules/products/product.router.js';
@@ -34,15 +37,20 @@ export function createApp(): Express {
   // Body parsers with size limit
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+  app.use(cookieParser());
 
   // Request logging
   app.use(requestLogger);
 
+  // Authentication session resolution (attaches req.user & req.sessionId if valid cookie)
+  app.use(authenticate);
+
   // Multi-tenancy Scoping Middleware (applies to all downstream routes)
   app.use(tenantContext);
 
-  // API Routes (Developer B Modules)
+  // API Routes
   app.use(`${env.API_PREFIX}/health`, healthRouter);
+  app.use(`${env.API_PREFIX}/auth`, authRouter);
   app.use(`${env.API_PREFIX}/uom`, uomRouter);
   app.use(`${env.API_PREFIX}/categories`, categoryRouter);
   app.use(`${env.API_PREFIX}/products`, productRouter);
