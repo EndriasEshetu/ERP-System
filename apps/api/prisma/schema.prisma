@@ -36,10 +36,66 @@ model User {
   createdAt       DateTime    @default(now()) @map("created_at")
   updatedAt       DateTime    @updatedAt @map("updated_at")
 
-  sessions        Session[]
+  sessions           Session[]
+  organizationMember OrganizationMember?
 
   @@index([email])
   @@map("users")
+}
+
+// ==========================================
+// Organizations & Multi-Tenancy
+// ==========================================
+
+enum OrganizationStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum MemberStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+model Organization {
+  id                 String               @id @default(uuid())
+  name               String
+  slug               String               @unique
+  status             OrganizationStatus   @default(ACTIVE)
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+
+  members            OrganizationMember[]
+  unitsOfMeasurement UnitOfMeasurement[]
+  categories         Category[]
+  products           Product[]
+  warehouses         Warehouse[]
+  stockLevels        StockLevel[]
+  stockMovements     StockMovement[]
+  suppliers          Supplier[]
+  purchaseOrders     PurchaseOrder[]
+  goodsReceipts      GoodsReceipt[]
+  notifications      Notification[]
+
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  userId         String       @unique @map("user_id")
+  status         MemberStatus @default(ACTIVE)
+  joinedAt       DateTime     @default(now()) @map("joined_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("organization_members")
 }
 
 model Session {
@@ -74,6 +130,7 @@ model UnitOfMeasurement {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
+  organization   Organization @relation(fields: [organizationId], references: [id])
   products       Product[]
 
   @@unique([organizationId, symbol])
@@ -90,8 +147,9 @@ model Category {
   createdAt      DateTime   @default(now()) @map("created_at")
   updatedAt      DateTime   @updatedAt @map("updated_at")
 
-  parent         Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
-  children       Category[] @relation("CategoryHierarchy")
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  parent         Category?    @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children       Category[]   @relation("CategoryHierarchy")
   products       Product[]
 
   @@unique([organizationId, name])
@@ -122,11 +180,13 @@ model Product {
   createdAt      DateTime          @default(now()) @map("created_at")
   updatedAt      DateTime          @updatedAt @map("updated_at")
 
-  category       Category?         @relation(fields: [categoryId], references: [id])
-  uom            UnitOfMeasurement @relation(fields: [uomId], references: [id])
-  stockLevels    StockLevel[]
-  stockMovements StockMovement[]
-  poItems        PurchaseOrderItem[]
+  organization      Organization        @relation(fields: [organizationId], references: [id])
+  category          Category?           @relation(fields: [categoryId], references: [id])
+  uom               UnitOfMeasurement   @relation(fields: [uomId], references: [id])
+  stockLevels       StockLevel[]
+  stockMovements    StockMovement[]
+  poItems           PurchaseOrderItem[]
+  goodsReceiptItems GoodsReceiptItem[]
 
   @@unique([organizationId, sku])
   @@index([organizationId])
@@ -149,6 +209,7 @@ model Warehouse {
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @updatedAt @map("updated_at")
 
+  organization   Organization    @relation(fields: [organizationId], references: [id])
   stockLevels    StockLevel[]
   movementsFrom  StockMovement[] @relation("SourceWarehouse")
   movementsTo    StockMovement[] @relation("DestWarehouse")
@@ -168,8 +229,9 @@ model StockLevel {
   reservedQty    Decimal   @default(0) @map("reserved_qty") @db.Decimal(12, 3)
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  product        Product   @relation(fields: [productId], references: [id])
-  warehouse      Warehouse @relation(fields: [warehouseId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  product        Product      @relation(fields: [productId], references: [id])
+  warehouse      Warehouse    @relation(fields: [warehouseId], references: [id])
 
   @@unique([organizationId, productId, warehouseId])
   @@index([organizationId, warehouseId])
@@ -197,6 +259,7 @@ model StockMovement {
   createdBy         String       @map("created_by")
   createdAt         DateTime     @default(now()) @map("created_at")
 
+  organization      Organization @relation(fields: [organizationId], references: [id])
   product           Product      @relation(fields: [productId], references: [id])
   sourceWarehouse   Warehouse?   @relation("SourceWarehouse", fields: [sourceWarehouseId], references: [id])
   destWarehouse     Warehouse?   @relation("DestWarehouse", fields: [destWarehouseId], references: [id])
@@ -224,6 +287,7 @@ model Supplier {
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @updatedAt @map("updated_at")
 
+  organization   Organization    @relation(fields: [organizationId], references: [id])
   purchaseOrders PurchaseOrder[]
 
   @@unique([organizationId, code])
@@ -254,6 +318,7 @@ model PurchaseOrder {
   createdAt       DateTime            @default(now()) @map("created_at")
   updatedAt       DateTime            @updatedAt @map("updated_at")
 
+  organization    Organization        @relation(fields: [organizationId], references: [id])
   supplier        Supplier            @relation(fields: [supplierId], references: [id])
   items           PurchaseOrderItem[]
   goodsReceipts   GoodsReceipt[]
@@ -290,6 +355,7 @@ model GoodsReceipt {
   notes           String?
   createdAt       DateTime           @default(now()) @map("created_at")
 
+  organization    Organization       @relation(fields: [organizationId], references: [id])
   purchaseOrder   PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id])
   warehouse       Warehouse          @relation(fields: [warehouseId], references: [id])
   items           GoodsReceiptItem[]
@@ -306,6 +372,7 @@ model GoodsReceiptItem {
   quantity       Decimal      @db.Decimal(12, 3)
 
   goodsReceipt   GoodsReceipt @relation(fields: [goodsReceiptId], references: [id], onDelete: Cascade)
+  product        Product      @relation(fields: [productId], references: [id])
 
   @@map("goods_receipt_items")
 }
@@ -330,6 +397,8 @@ model Notification {
   type           NotificationType
   isRead         Boolean          @default(false) @map("is_read")
   createdAt      DateTime         @default(now()) @map("created_at")
+
+  organization   Organization     @relation(fields: [organizationId], references: [id])
 
   @@index([organizationId])
   @@index([organizationId, userId, isRead])
