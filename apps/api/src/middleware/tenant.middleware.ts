@@ -1,4 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
+import { prisma } from '../database/prisma.service.js';
+import { ForbiddenError, UnauthorizedError } from '../shared/errors/app-error.js';
 
 // Augment Express Request interface with multi-tenant context
 declare global {
@@ -10,20 +12,38 @@ declare global {
   }
 }
 
-export const DEFAULT_ORG_ID = '00000000-0000-0000-0000-000000000001';
-export const DEFAULT_USER_ID = '00000000-0000-0000-0000-000000000002';
-
 /**
  * Multi-Tenancy Scoping Middleware
- * Extracts organization and user context from headers or session.
- * Guarantees that every request down the pipeline is tenant-isolated.
+ * Resolves organizationId strictly from the authenticated user's active OrganizationMember record.
+ * Ignores client-supplied x-organization-id and x-user-id headers.
  */
-export function tenantContext(req: Request, _res: Response, next: NextFunction): void {
-  const orgHeader = req.headers['x-organization-id'];
-  const userHeader = req.headers['x-user-id'];
+export async function tenantContext(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!req.user?.id) {
+      throw new UnauthorizedError('Authentication required to resolve organization context', 'UNAUTHORIZED');
+    }
 
-  req.organizationId = (Array.isArray(orgHeader) ? orgHeader[0] : orgHeader) || DEFAULT_ORG_ID;
-  req.userId = req.user?.id || (Array.isArray(userHeader) ? userHeader[0] : userHeader) || DEFAULT_USER_ID;
+    const membership = await prisma.organizationMember.findUnique({
+      where: { userId: req.user.id },
+      include: { organization: true },
+    });
 
-  next();
+    if (
+      !membership ||
+      membership.status !== 'ACTIVE' ||
+      membership.organization.status !== 'ACTIVE'
+    ) {
+      throw new ForbiddenError(
+        'Organization membership is required to access this resource',
+        'ORGANIZATION_REQUIRED'
+      );
+    }
+
+    req.organizationId = membership.organizationId;
+    req.userId = req.user.id;
+
+    next();
+  } catch (error) {
+    next(error);
+  }
 }

@@ -135,6 +135,16 @@ export class PurchaseService {
       throw new Error('Supplier not found in this organization');
     }
 
+    // Verify all line-item products belong to this organization
+    const uniqueProductIds = [...new Set(input.items.map((item) => item.productId))];
+    const products = await prisma.product.findMany({
+      where: { id: { in: uniqueProductIds }, organizationId },
+      select: { id: true },
+    });
+    if (products.length !== uniqueProductIds.length) {
+      throw new Error('One or more products were not found in this organization');
+    }
+
     // Generate readable order number: PO-YYYYMM-XXXX
     const count = await prisma.purchaseOrder.count({ where: { organizationId } });
     const orderNumber = `PO-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(count + 1).padStart(4, '0')}`;
@@ -299,6 +309,23 @@ export class PurchaseService {
       });
       if (!warehouse) {
         throw new Error('Receiving warehouse not found');
+      }
+
+      // 2b. Verify all receiving products belong to this organization and are on the PO
+      const uniqueProductIds = [...new Set(input.items.map((it) => it.productId))];
+      const orgProducts = await tx.product.findMany({
+        where: { id: { in: uniqueProductIds }, organizationId },
+        select: { id: true },
+      });
+      if (orgProducts.length !== uniqueProductIds.length) {
+        throw new Error('One or more products were not found in this organization');
+      }
+
+      for (const item of input.items) {
+        const poItem = po.items.find((p) => p.productId === item.productId);
+        if (!poItem) {
+          throw new Error(`Product ${item.productId} is not on purchase order ${po.orderNumber}`);
+        }
       }
 
       // 3. Generate Receipt Number: GRN-YYYYMM-XXXX

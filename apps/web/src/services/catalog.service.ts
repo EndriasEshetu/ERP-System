@@ -13,7 +13,6 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
 const defaultHeaders = {
   'Content-Type': 'application/json',
-  'x-organization-id': '00000000-0000-0000-0000-000000000001',
 };
 
 // ==========================================

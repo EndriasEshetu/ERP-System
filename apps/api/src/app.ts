@@ -13,6 +13,7 @@ import { tenantContext } from './middleware/tenant.middleware.js';
 // Routers
 import { healthRouter } from './modules/health/health.router.js';
 import { authRouter } from './modules/auth/auth.router.js';
+import { organizationRouter } from './modules/organizations/organization.router.js';
 import { uomRouter } from './modules/uom/uom.router.js';
 import { categoryRouter } from './modules/categories/category.router.js';
 import { productRouter } from './modules/products/product.router.js';
@@ -49,6 +50,9 @@ export function createApp(): Express {
   // Public API Routes
   app.use(`${env.API_PREFIX}/health`, healthRouter);
   app.use(`${env.API_PREFIX}/auth`, authRouter);
+
+  // Organization Onboarding & Active Org (per-route requireAuth / tenantContext inside router)
+  app.use(`${env.API_PREFIX}/organizations`, organizationRouter);
 
   // Protected Business Routes (requireAuth before tenantContext)
   app.use(`${env.API_PREFIX}/uom`, requireAuth, tenantContext, uomRouter);
