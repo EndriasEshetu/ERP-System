@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../database/prisma.service.js';
 import {
   CreatePurchaseOrderInput,
@@ -8,6 +9,37 @@ import {
   ProductType,
 } from '@erp/shared';
 import { Decimal } from '@prisma/client/runtime/library';
+
+const RECEIVABLE_STATUSES: readonly PurchaseOrderStatus[] = ['APPROVED', 'PARTIALLY_RECEIVED'];
+
+const STATUS_TRANSITIONS: Record<PurchaseOrderStatus, readonly PurchaseOrderStatus[]> = {
+  DRAFT: ['SUBMITTED', 'CANCELLED'],
+  SUBMITTED: ['APPROVED', 'CANCELLED'],
+  APPROVED: ['CANCELLED'],
+  PARTIALLY_RECEIVED: [],
+  COMPLETED: [],
+  CANCELLED: [],
+};
+
+const PARTIAL_CLOSE_MESSAGE =
+  'A partly received purchase order cannot be cancelled or closed. Receive the remaining quantity to complete it.';
+
+async function lockPurchaseOrder(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  purchaseOrderId: string
+): Promise<void> {
+  const rows = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id
+    FROM purchase_orders
+    WHERE id = ${purchaseOrderId}
+      AND organization_id = ${organizationId}
+    FOR UPDATE
+  `;
+  if (rows.length === 0) {
+    throw new Error('Purchase order not found');
+  }
+}
 
 export class PurchaseService {
   async list(organizationId: string, status?: PurchaseOrderStatus): Promise<PurchaseOrderDto[]> {
@@ -233,23 +265,45 @@ export class PurchaseService {
     status: PurchaseOrderStatus,
     notes?: string
   ): Promise<PurchaseOrderDto> {
-    const existing = await this.getById(organizationId, id);
-    if (!existing) {
-      throw new Error('Purchase order not found');
-    }
+    const updated = await prisma.$transaction(async (tx) => {
+      await lockPurchaseOrder(tx, organizationId, id);
+      const existing = await tx.purchaseOrder.findFirst({
+        where: { id, organizationId },
+        include: { items: true },
+      });
+      if (!existing) {
+        throw new Error('Purchase order not found');
+      }
 
-    const updated = await prisma.purchaseOrder.update({
-      where: { id },
-      data: {
-        status,
-        notes: notes !== undefined ? notes : undefined,
-      },
-      include: {
-        supplier: true,
-        items: {
-          include: { product: true },
+      if (status === 'CANCELLED' && existing.status === 'PARTIALLY_RECEIVED') {
+        throw new Error(PARTIAL_CLOSE_MESSAGE);
+      }
+
+      const allowed = STATUS_TRANSITIONS[existing.status];
+      if (!allowed.includes(status)) {
+        throw new Error(`Cannot change purchase order from ${existing.status} to ${status}`);
+      }
+
+      const goodsReceived = existing.items.some((item) =>
+        new Decimal(item.receivedQty).greaterThan(0)
+      );
+      if (status === 'CANCELLED' && goodsReceived) {
+        throw new Error(PARTIAL_CLOSE_MESSAGE);
+      }
+
+      return tx.purchaseOrder.update({
+        where: { id },
+        data: {
+          status,
+          notes: notes !== undefined ? notes : undefined,
         },
-      },
+        include: {
+          supplier: true,
+          items: {
+            include: { product: true },
+          },
+        },
+      });
     });
 
     return {
@@ -289,7 +343,8 @@ export class PurchaseService {
     input: CreateGoodsReceiptInput
   ): Promise<GoodsReceiptDto> {
     return prisma.$transaction(async (tx) => {
-      // 1. Verify PO
+      await lockPurchaseOrder(tx, organizationId, input.purchaseOrderId);
+
       const po = await tx.purchaseOrder.findFirst({
         where: { id: input.purchaseOrderId, organizationId },
         include: { items: true },
@@ -299,11 +354,12 @@ export class PurchaseService {
         throw new Error('Purchase order not found');
       }
 
-      if (po.status === 'CANCELLED' || po.status === 'COMPLETED') {
-        throw new Error(`Cannot receive goods for order in ${po.status} status`);
+      if (!RECEIVABLE_STATUSES.includes(po.status)) {
+        throw new Error(
+          `Goods can be received only when the purchase order is APPROVED or PARTIALLY_RECEIVED (current status: ${po.status})`
+        );
       }
 
-      // 2. Verify Warehouse
       const warehouse = await tx.warehouse.findFirst({
         where: { id: input.warehouseId, organizationId },
       });
@@ -311,8 +367,17 @@ export class PurchaseService {
         throw new Error('Receiving warehouse not found');
       }
 
-      // 2b. Verify all receiving products belong to this organization and are on the PO
-      const uniqueProductIds = [...new Set(input.items.map((it) => it.productId))];
+      const incomingByProduct = new Map<string, Decimal>();
+      for (const item of input.items) {
+        const qty = new Decimal(item.quantity);
+        if (!qty.greaterThan(0)) {
+          throw new Error('Received quantity must be greater than zero');
+        }
+        const current = incomingByProduct.get(item.productId) ?? new Decimal(0);
+        incomingByProduct.set(item.productId, current.plus(qty));
+      }
+
+      const uniqueProductIds = [...incomingByProduct.keys()];
       const orgProducts = await tx.product.findMany({
         where: { id: { in: uniqueProductIds }, organizationId },
         select: { id: true },
@@ -321,10 +386,39 @@ export class PurchaseService {
         throw new Error('One or more products were not found in this organization');
       }
 
-      for (const item of input.items) {
-        const poItem = po.items.find((p) => p.productId === item.productId);
-        if (!poItem) {
-          throw new Error(`Product ${item.productId} is not on purchase order ${po.orderNumber}`);
+      const lineAdditions = new Map<string, Decimal>();
+      for (const [productId, incoming] of incomingByProduct) {
+        const lines = po.items.filter((line) => line.productId === productId);
+        if (lines.length === 0) {
+          throw new Error(`Product ${productId} is not on purchase order ${po.orderNumber}`);
+        }
+
+        const ordered = lines.reduce((sum, line) => sum.plus(line.orderedQty), new Decimal(0));
+        const alreadyReceived = lines.reduce(
+          (sum, line) => sum.plus(line.receivedQty),
+          new Decimal(0)
+        );
+        if (alreadyReceived.plus(incoming).greaterThan(ordered)) {
+          throw new Error(
+            `Cannot receive ${incoming.toString()} for product ${productId} on ${po.orderNumber}; ordered ${ordered.toString()} and ${alreadyReceived.toString()} already received`
+          );
+        }
+
+        let remaining = incoming;
+        for (const line of lines) {
+          const lineRemaining = new Decimal(line.orderedQty).minus(line.receivedQty);
+          if (lineRemaining.lessThanOrEqualTo(0)) continue;
+          const take = lineRemaining.greaterThan(remaining) ? remaining : lineRemaining;
+          if (take.greaterThan(0)) {
+            lineAdditions.set(line.id, take);
+            remaining = remaining.minus(take);
+          }
+          if (remaining.lessThanOrEqualTo(0)) break;
+        }
+        if (remaining.greaterThan(0)) {
+          throw new Error(
+            `Cannot receive ${incoming.toString()} for product ${productId} on ${po.orderNumber}; ordered ${ordered.toString()} and ${alreadyReceived.toString()} already received`
+          );
         }
       }
 
@@ -354,18 +448,15 @@ export class PurchaseService {
         },
       });
 
-      // 5. Update Stock Levels & PO Item quantities
+      for (const [lineId, addQty] of lineAdditions) {
+        await tx.purchaseOrderItem.update({
+          where: { id: lineId },
+          data: { receivedQty: { increment: addQty } },
+        });
+      }
+
       for (const item of input.items) {
         const qty = new Decimal(item.quantity);
-
-        // Update PO item received quantity
-        const poItem = po.items.find((p) => p.productId === item.productId);
-        if (poItem) {
-          await tx.purchaseOrderItem.update({
-            where: { id: poItem.id },
-            data: { receivedQty: { increment: qty } },
-          });
-        }
 
         // Upsert stock level in destination warehouse
         const currentStock = await tx.stockLevel.findUnique({
