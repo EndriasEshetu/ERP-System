@@ -1,19 +1,24 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { HTTP_STATUS, PaginatedApiResponse, ProductDto } from '@erp/shared';
 import { productService } from './product.service.js';
+import { BadRequestError, NotFoundError } from '../../shared/errors/app-error.js';
+import { CreateProductBody, ListProductsQuery, UpdateProductBody } from './product.validation.js';
 
 export class ProductController {
-  async list(req: Request, res: Response<PaginatedApiResponse<ProductDto>>): Promise<void> {
+  async list(
+    req: Request,
+    res: Response<PaginatedApiResponse<ProductDto>>,
+    next: NextFunction
+  ): Promise<void> {
     try {
-      const { search, categoryId, type, isActive, page, limit } = req.query;
-
+      const q = req.query as unknown as ListProductsQuery;
       const result = await productService.list(req.organizationId, {
-        search: typeof search === 'string' ? search : undefined,
-        categoryId: typeof categoryId === 'string' ? categoryId : undefined,
-        type: typeof type === 'string' ? (type as any) : undefined,
-        isActive: isActive !== undefined ? isActive === 'true' : undefined,
-        page: page ? parseInt(page as string, 10) : 1,
-        limit: limit ? parseInt(limit as string, 10) : 20,
+        search: q.search,
+        categoryId: q.categoryId,
+        type: q.type,
+        isActive: q.isActive,
+        page: q.page ?? 1,
+        limit: q.limit ?? 20,
       });
 
       res.status(HTTP_STATUS.OK).json({
@@ -21,102 +26,116 @@ export class ProductController {
         message: 'Products retrieved successfully',
         data: result,
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Failed to retrieve products';
-      res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
-        success: true,
-        message: msg,
-        data: {
-          items: [],
-          pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
-        },
-      });
+    } catch (error) {
+      next(error);
     }
   }
 
-  async getById(req: Request, res: Response): Promise<void> {
+  async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const id = String(req.params.id);
-      const product = await productService.getById(req.organizationId, id);
+      const product = await productService.getById(req.organizationId, String(req.params.id));
       if (!product) {
-        res.status(HTTP_STATUS.NOT_FOUND).json({
-          success: false,
-          message: 'Product not found',
-        });
-        return;
+        throw new NotFoundError('Product not found');
       }
       res.status(HTTP_STATUS.OK).json({
         success: true,
         message: 'Product retrieved successfully',
         data: product,
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Error retrieving product';
-      res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
-        success: false,
-        message: msg,
-      });
+    } catch (error) {
+      next(error);
     }
   }
 
-  async create(req: Request, res: Response): Promise<void> {
+  async create(
+    req: Request<unknown, unknown, CreateProductBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
     try {
-      const { sku, name, uomId } = req.body;
-      if (!sku || !name || !uomId) {
-        res.status(HTTP_STATUS.BAD_REQUEST).json({
-          success: false,
-          message: 'SKU, Name, and Unit of Measurement (uomId) are required fields',
-        });
-        return;
-      }
-
-      const created = await productService.create(req.organizationId, req.body);
+      const {
+        sku,
+        barcode,
+        name,
+        description,
+        type,
+        categoryId,
+        uomId,
+        costPrice,
+        salePrice,
+        reorderPoint,
+        isActive,
+      } = req.body;
+      const created = await productService.create(req.organizationId, {
+        sku,
+        barcode,
+        name,
+        description,
+        type,
+        categoryId: categoryId ?? undefined,
+        uomId,
+        costPrice,
+        salePrice,
+        reorderPoint,
+        isActive,
+      });
       res.status(HTTP_STATUS.CREATED).json({
         success: true,
         message: 'Product created successfully',
         data: created,
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Failed to create product';
-      res.status(HTTP_STATUS.BAD_REQUEST).json({
-        success: false,
-        message: msg,
-      });
+    } catch (error) {
+      next(error instanceof Error ? new BadRequestError(error.message) : error);
     }
   }
 
-  async update(req: Request, res: Response): Promise<void> {
+  async update(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const id = String(req.params.id);
-      const updated = await productService.update(req.organizationId, id, req.body);
+      const {
+        sku,
+        barcode,
+        name,
+        description,
+        type,
+        categoryId,
+        uomId,
+        costPrice,
+        salePrice,
+        reorderPoint,
+        isActive,
+      } = req.body as UpdateProductBody;
+      const updated = await productService.update(req.organizationId, String(req.params.id), {
+        sku,
+        barcode,
+        name,
+        description,
+        type,
+        categoryId,
+        uomId,
+        costPrice,
+        salePrice,
+        reorderPoint,
+        isActive,
+      });
       res.status(HTTP_STATUS.OK).json({
         success: true,
         message: 'Product updated successfully',
         data: updated,
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Failed to update product';
-      res.status(HTTP_STATUS.BAD_REQUEST).json({
-        success: false,
-        message: msg,
-      });
+    } catch (error) {
+      next(error instanceof Error ? new BadRequestError(error.message) : error);
     }
   }
 
-  async delete(req: Request, res: Response): Promise<void> {
+  async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const id = String(req.params.id);
-      await productService.delete(req.organizationId, id);
+      await productService.delete(req.organizationId, String(req.params.id));
       res.status(HTTP_STATUS.OK).json({
         success: true,
         message: 'Product deleted or deactivated successfully',
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Failed to delete product';
-      res.status(HTTP_STATUS.BAD_REQUEST).json({
-        success: false,
-        message: msg,
-      });
+    } catch (error) {
+      next(error instanceof Error ? new BadRequestError(error.message) : error);
     }
   }
 }

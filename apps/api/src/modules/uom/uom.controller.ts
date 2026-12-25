@@ -1,9 +1,15 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { ApiResponse, HTTP_STATUS, UnitOfMeasurementDto } from '@erp/shared';
 import { uomService } from './uom.service.js';
+import { BadRequestError, NotFoundError } from '../../shared/errors/app-error.js';
+import { CreateUomBody, UpdateUomBody } from './uom.validation.js';
 
 export class UomController {
-  async list(req: Request, res: Response<ApiResponse<UnitOfMeasurementDto[]>>): Promise<void> {
+  async list(
+    req: Request,
+    res: Response<ApiResponse<UnitOfMeasurementDto[]>>,
+    next: NextFunction
+  ): Promise<void> {
     try {
       const items = await uomService.list(req.organizationId);
       res.status(HTTP_STATUS.OK).json({
@@ -11,99 +17,73 @@ export class UomController {
         message: 'Units of measurement retrieved successfully',
         data: items,
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Failed to retrieve UoMs';
-      res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
-        success: true,
-        message: msg,
-        data: [],
-      });
+    } catch (error) {
+      next(error);
     }
   }
 
-  async getById(req: Request, res: Response): Promise<void> {
+  async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = String(req.params.id);
       const item = await uomService.getById(req.organizationId, id);
       if (!item) {
-        res.status(HTTP_STATUS.NOT_FOUND).json({
-          success: false,
-          message: 'Unit of measurement not found',
-        });
-        return;
+        throw new NotFoundError('Unit of measurement not found');
       }
       res.status(HTTP_STATUS.OK).json({
         success: true,
         message: 'Unit of measurement retrieved',
         data: item,
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Error retrieving UoM';
-      res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
-        success: false,
-        message: msg,
-      });
+    } catch (error) {
+      next(error);
     }
   }
 
-  async create(req: Request, res: Response): Promise<void> {
+  async create(
+    req: Request<unknown, unknown, CreateUomBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
     try {
       const { name, symbol, category } = req.body;
-      if (!name || !symbol) {
-        res.status(HTTP_STATUS.BAD_REQUEST).json({
-          success: false,
-          message: 'Name and symbol are required fields',
-        });
-        return;
-      }
-
       const created = await uomService.create(req.organizationId, { name, symbol, category });
       res.status(HTTP_STATUS.CREATED).json({
         success: true,
         message: 'Unit of measurement created successfully',
         data: created,
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Failed to create UoM';
-      res.status(HTTP_STATUS.BAD_REQUEST).json({
-        success: false,
-        message: msg,
-      });
+    } catch (error) {
+      next(error instanceof Error ? new BadRequestError(error.message) : error);
     }
   }
 
-  async update(req: Request, res: Response): Promise<void> {
+  async update(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const id = String(req.params.id);
-      const updated = await uomService.update(req.organizationId, id, req.body);
+      const { name, symbol, category } = req.body as UpdateUomBody;
+      const updated = await uomService.update(req.organizationId, String(req.params.id), {
+        name,
+        symbol,
+        category,
+      });
       res.status(HTTP_STATUS.OK).json({
         success: true,
         message: 'Unit of measurement updated successfully',
         data: updated,
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Failed to update UoM';
-      res.status(HTTP_STATUS.BAD_REQUEST).json({
-        success: false,
-        message: msg,
-      });
+    } catch (error) {
+      next(error instanceof Error ? new BadRequestError(error.message) : error);
     }
   }
 
-  async delete(req: Request, res: Response): Promise<void> {
+  async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const id = String(req.params.id);
-      await uomService.delete(req.organizationId, id);
+      await uomService.delete(req.organizationId, String(req.params.id));
       res.status(HTTP_STATUS.OK).json({
         success: true,
         message: 'Unit of measurement deleted successfully',
       });
-    } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'Failed to delete UoM';
-      res.status(HTTP_STATUS.BAD_REQUEST).json({
-        success: false,
-        message: msg,
-      });
+    } catch (error) {
+      next(error instanceof Error ? new BadRequestError(error.message) : error);
     }
   }
 }

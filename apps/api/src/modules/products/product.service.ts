@@ -58,10 +58,7 @@ export class ProductService {
     ]);
 
     const formatted: ProductDto[] = items.map((p) => {
-      const totalOnHand = p.stockLevels.reduce(
-        (sum, sl) => sum + Number(sl.quantityOnHand),
-        0
-      );
+      const totalOnHand = p.stockLevels.reduce((sum, sl) => sum + Number(sl.quantityOnHand), 0);
 
       return {
         id: p.id,
@@ -132,10 +129,7 @@ export class ProductService {
 
     if (!p) return null;
 
-    const totalOnHand = p.stockLevels.reduce(
-      (sum, sl) => sum + Number(sl.quantityOnHand),
-      0
-    );
+    const totalOnHand = p.stockLevels.reduce((sum, sl) => sum + Number(sl.quantityOnHand), 0);
 
     return {
       id: p.id,
@@ -271,11 +265,7 @@ export class ProductService {
     };
   }
 
-  async update(
-    organizationId: string,
-    id: string,
-    input: UpdateProductInput
-  ): Promise<ProductDto> {
+  async update(organizationId: string, id: string, input: UpdateProductInput): Promise<ProductDto> {
     const existing = await this.getById(organizationId, id);
     if (!existing) {
       throw new Error('Product not found');
@@ -318,7 +308,8 @@ export class ProductService {
         sku: input.sku ? input.sku.trim().toUpperCase() : undefined,
         barcode: input.barcode !== undefined ? input.barcode?.trim() || null : undefined,
         name: input.name ? input.name.trim() : undefined,
-        description: input.description !== undefined ? input.description?.trim() || null : undefined,
+        description:
+          input.description !== undefined ? input.description?.trim() || null : undefined,
         type: input.type !== undefined ? input.type : undefined,
         categoryId: input.categoryId !== undefined ? input.categoryId : undefined,
         uomId: input.uomId !== undefined ? input.uomId : undefined,

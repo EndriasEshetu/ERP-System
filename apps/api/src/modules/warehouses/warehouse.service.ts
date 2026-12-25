@@ -105,7 +105,9 @@ export class WarehouseService {
     });
 
     if (positiveStock) {
-      throw new Error('Cannot delete warehouse that contains active stock inventory. Transfer or adjust stock first.');
+      throw new Error(
+        'Cannot delete warehouse that contains active stock inventory. Transfer or adjust stock first.'
+      );
     }
 
     await prisma.stockLevel.deleteMany({ where: { warehouseId: id } });

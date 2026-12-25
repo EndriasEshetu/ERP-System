@@ -73,10 +73,7 @@ export class InventoryService {
     const where: any = { organizationId };
     if (productId) where.productId = productId;
     if (warehouseId) {
-      where.OR = [
-        { sourceWarehouseId: warehouseId },
-        { destWarehouseId: warehouseId },
-      ];
+      where.OR = [{ sourceWarehouseId: warehouseId }, { destWarehouseId: warehouseId }];
     }
 
     const movements = await prisma.stockMovement.findMany({

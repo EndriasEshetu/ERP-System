@@ -89,10 +89,7 @@ export class NotificationService {
 
     let generated = 0;
     for (const p of products) {
-      const totalStock = p.stockLevels.reduce(
-        (sum, sl) => sum + Number(sl.quantityOnHand),
-        0
-      );
+      const totalStock = p.stockLevels.reduce((sum, sl) => sum + Number(sl.quantityOnHand), 0);
 
       if (totalStock <= p.reorderPoint) {
         // Check if an unread notification already exists

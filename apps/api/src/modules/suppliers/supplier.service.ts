@@ -74,7 +74,8 @@ export class SupplierService {
         phone: input.phone !== undefined ? input.phone?.trim() || null : undefined,
         address: input.address !== undefined ? input.address?.trim() || null : undefined,
         taxId: input.taxId !== undefined ? input.taxId?.trim() || null : undefined,
-        paymentTerms: input.paymentTerms !== undefined ? input.paymentTerms?.trim() || null : undefined,
+        paymentTerms:
+          input.paymentTerms !== undefined ? input.paymentTerms?.trim() || null : undefined,
         isActive: input.isActive !== undefined ? input.isActive : undefined,
       },
     });
