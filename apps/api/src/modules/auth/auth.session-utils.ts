@@ -11,7 +11,9 @@ export interface GeneratedSessionToken {
  * Generates a cryptographically secure random session token (256 bits entropy)
  * along with its SHA-256 hash to be persisted in the database.
  */
-export function generateSessionToken(ttlHours: number = env.SESSION_TTL_HOURS): GeneratedSessionToken {
+export function generateSessionToken(
+  ttlHours: number = env.SESSION_TTL_HOURS
+): GeneratedSessionToken {
   // 32 cryptographically random bytes encoded as base64url
   const rawToken = crypto.randomBytes(32).toString('base64url');
   const tokenHash = hashSessionToken(rawToken);

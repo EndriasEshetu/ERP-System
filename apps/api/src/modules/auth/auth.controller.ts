@@ -67,11 +67,7 @@ export class AuthController {
   /**
    * Revokes the active session on the server and clears the session cookie from the client.
    */
-  async logout(
-    req: Request,
-    res: Response<ApiResponse<null>>,
-    next: NextFunction
-  ): Promise<void> {
+  async logout(req: Request, res: Response<ApiResponse<null>>, next: NextFunction): Promise<void> {
     try {
       const rawToken = extractSessionToken(req);
 

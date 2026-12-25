@@ -73,7 +73,9 @@ function ERPPlatform() {
               <span className="px-3 py-1 rounded bg-emerald-500/10 text-emerald-400 text-xs font-semibold uppercase tracking-wider border border-emerald-500/20">
                 Commercial Core
               </span>
-              <span className="text-xs text-slate-400">Milestone 2 • Authenticated Session Active</span>
+              <span className="text-xs text-slate-400">
+                Milestone 2 • Authenticated Session Active
+              </span>
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-white mt-2">
               ERP System Platform
@@ -92,7 +94,9 @@ function ERPPlatform() {
                 </div>
                 <div className="text-left text-xs pr-1">
                   <span className="block font-semibold text-white leading-tight">{user.name}</span>
-                  <span className="block text-[11px] text-slate-400 leading-tight">{user.email}</span>
+                  <span className="block text-[11px] text-slate-400 leading-tight">
+                    {user.email}
+                  </span>
                 </div>
                 <button
                   onClick={logout}
@@ -211,12 +215,16 @@ function ERPPlatform() {
             <section className="bg-slate-800/60 border border-slate-800 rounded-xl p-6 backdrop-blur">
               <h2 className="text-base font-semibold text-white mb-4 flex items-center justify-between">
                 <span>Live System Health & Connectivity</span>
-                {loading && <span className="text-xs text-slate-400 animate-pulse">Checking status...</span>}
+                {loading && (
+                  <span className="text-xs text-slate-400 animate-pulse">Checking status...</span>
+                )}
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-slate-900/80 p-4 rounded-lg border border-slate-800">
-                  <span className="text-xs text-slate-400 uppercase font-medium">Frontend Client</span>
+                  <span className="text-xs text-slate-400 uppercase font-medium">
+                    Frontend Client
+                  </span>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
                     <span className="text-base font-semibold text-white">ONLINE</span>
@@ -245,7 +253,9 @@ function ERPPlatform() {
                 </div>
 
                 <div className="bg-slate-900/80 p-4 rounded-lg border border-slate-800">
-                  <span className="text-xs text-slate-400 uppercase font-medium">PostgreSQL Database</span>
+                  <span className="text-xs text-slate-400 uppercase font-medium">
+                    PostgreSQL Database
+                  </span>
                   <div className="mt-2 flex items-center gap-2">
                     {health?.database === 'CONNECTED' ? (
                       <>
@@ -263,7 +273,9 @@ function ERPPlatform() {
                 </div>
 
                 <div className="bg-slate-900/80 p-4 rounded-lg border border-slate-800">
-                  <span className="text-xs text-slate-400 uppercase font-medium">Active Environment</span>
+                  <span className="text-xs text-slate-400 uppercase font-medium">
+                    Active Environment
+                  </span>
                   <div className="mt-2">
                     <span className="text-base font-semibold text-white uppercase">
                       {health?.environment || 'development'}

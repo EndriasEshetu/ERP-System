@@ -53,7 +53,9 @@ async function main(): Promise<void> {
       },
     });
 
-    console.log(`Assigned user ${email} (${user.id}) to organization ${org.slug} (${org.id}), membership=${member.id}.`);
+    console.log(
+      `Assigned user ${email} (${user.id}) to organization ${org.slug} (${org.id}), membership=${member.id}.`
+    );
   } finally {
     await prisma.$disconnect();
   }

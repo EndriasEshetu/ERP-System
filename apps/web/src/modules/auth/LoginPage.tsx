@@ -60,16 +60,17 @@ export const LoginPage: React.FC = () => {
           {formError && (
             <div className="mb-6 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-3">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-rose-300 font-medium leading-relaxed">
-                {formError}
-              </div>
+              <div className="text-xs text-rose-300 font-medium leading-relaxed">{formError}</div>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label
+                htmlFor="email"
+                className="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+              >
                 Corporate Email
               </label>
               <div className="mt-1.5 relative rounded-lg shadow-sm">
@@ -91,7 +92,10 @@ export const LoginPage: React.FC = () => {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label
+                htmlFor="password"
+                className="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+              >
                 Password
               </label>
               <div className="mt-1.5 relative rounded-lg shadow-sm">

@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
-import { User, Lock, Mail, Loader2, AlertCircle, Eye, EyeOff, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import {
+  User,
+  Lock,
+  Mail,
+  Loader2,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  CheckCircle2,
+} from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
   const [name, setName] = useState('');
@@ -79,16 +89,17 @@ export const RegisterPage: React.FC = () => {
           {formError && (
             <div className="mb-6 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-3">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-rose-300 font-medium leading-relaxed">
-                {formError}
-              </div>
+              <div className="text-xs text-rose-300 font-medium leading-relaxed">{formError}</div>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Full Name Field */}
             <div>
-              <label htmlFor="name" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label
+                htmlFor="name"
+                className="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+              >
                 Full Name
               </label>
               <div className="mt-1.5 relative rounded-lg shadow-sm">
@@ -110,7 +121,10 @@ export const RegisterPage: React.FC = () => {
 
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label
+                htmlFor="email"
+                className="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+              >
                 Corporate Email
               </label>
               <div className="mt-1.5 relative rounded-lg shadow-sm">
@@ -132,7 +146,10 @@ export const RegisterPage: React.FC = () => {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label
+                htmlFor="password"
+                className="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+              >
                 Password
               </label>
               <div className="mt-1.5 relative rounded-lg shadow-sm">
@@ -162,19 +179,27 @@ export const RegisterPage: React.FC = () => {
               {/* Password Requirements Checklist */}
               {password.length > 0 && (
                 <div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/50">
-                  <div className={`flex items-center gap-1.5 ${hasMinLength ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <div
+                    className={`flex items-center gap-1.5 ${hasMinLength ? 'text-emerald-400' : 'text-slate-400'}`}
+                  >
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>8+ characters</span>
                   </div>
-                  <div className={`flex items-center gap-1.5 ${hasUpper ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <div
+                    className={`flex items-center gap-1.5 ${hasUpper ? 'text-emerald-400' : 'text-slate-400'}`}
+                  >
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>Uppercase letter</span>
                   </div>
-                  <div className={`flex items-center gap-1.5 ${hasLower ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <div
+                    className={`flex items-center gap-1.5 ${hasLower ? 'text-emerald-400' : 'text-slate-400'}`}
+                  >
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>Lowercase letter</span>
                   </div>
-                  <div className={`flex items-center gap-1.5 ${hasNumber ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <div
+                    className={`flex items-center gap-1.5 ${hasNumber ? 'text-emerald-400' : 'text-slate-400'}`}
+                  >
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>Number</span>
                   </div>
@@ -184,7 +209,10 @@ export const RegisterPage: React.FC = () => {
 
             {/* Confirm Password Field */}
             <div>
-              <label htmlFor="confirmPassword" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label
+                htmlFor="confirmPassword"
+                className="block text-xs font-semibold text-slate-300 uppercase tracking-wider"
+              >
                 Confirm Password
               </label>
               <div className="mt-1.5 relative rounded-lg shadow-sm">

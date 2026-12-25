@@ -30,10 +30,7 @@ export function OperationalDashboard() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [m, n] = await Promise.all([
-        fetchDashboardMetrics(),
-        fetchNotifications(),
-      ]);
+      const [m, n] = await Promise.all([fetchDashboardMetrics(), fetchNotifications()]);
       setMetrics(m);
       setNotifications(n);
     } catch {
@@ -51,7 +48,11 @@ export function OperationalDashboard() {
     setScanning(true);
     try {
       const newAlerts = await triggerLowStockScan();
-      setMessage(newAlerts > 0 ? `Scan complete: ${newAlerts} new reorder alerts generated!` : 'Stock audit complete: All items above reorder thresholds.');
+      setMessage(
+        newAlerts > 0
+          ? `Scan complete: ${newAlerts} new reorder alerts generated!`
+          : 'Stock audit complete: All items above reorder thresholds.'
+      );
       setTimeout(() => setMessage(null), 4000);
       loadData();
     } catch {
@@ -111,7 +112,9 @@ export function OperationalDashboard() {
         {/* Card 1: Total Valuation */}
         <div className="bg-slate-900/80 p-5 rounded-xl border border-slate-800">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400 uppercase">Inventory Valuation</span>
+            <span className="text-xs font-medium text-slate-400 uppercase">
+              Inventory Valuation
+            </span>
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
               <DollarSign className="w-4 h-4" />
             </div>
@@ -144,12 +147,16 @@ export function OperationalDashboard() {
         <div className="bg-slate-900/80 p-5 rounded-xl border border-slate-800">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-400 uppercase">Reorder Alerts</span>
-            <div className={`p-2 rounded-lg ${metrics && metrics.lowStockCount > 0 ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-800 text-slate-500'}`}>
+            <div
+              className={`p-2 rounded-lg ${metrics && metrics.lowStockCount > 0 ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-800 text-slate-500'}`}
+            >
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2">
-            <span className={`text-2xl font-bold font-mono ${metrics && metrics.lowStockCount > 0 ? 'text-amber-400' : 'text-white'}`}>
+            <span
+              className={`text-2xl font-bold font-mono ${metrics && metrics.lowStockCount > 0 ? 'text-amber-400' : 'text-white'}`}
+            >
               {metrics?.lowStockCount || 0}
             </span>
             {metrics && metrics.lowStockCount > 0 && (
@@ -194,7 +201,9 @@ export function OperationalDashboard() {
 
           <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
             {notifications.length === 0 ? (
-              <p className="text-xs text-slate-500 p-4 text-center">No alerts. All inventory levels optimal.</p>
+              <p className="text-xs text-slate-500 p-4 text-center">
+                No alerts. All inventory levels optimal.
+              </p>
             ) : (
               notifications.map((n) => (
                 <div
@@ -250,8 +259,12 @@ export function OperationalDashboard() {
                   ) : (
                     metrics?.recentMovements.map((m) => (
                       <tr key={m.id}>
-                        <td className="py-2 text-slate-400 text-[11px]">{new Date(m.createdAt).toLocaleTimeString()}</td>
-                        <td className="py-2 text-white font-medium">{m.productName} ({m.sku})</td>
+                        <td className="py-2 text-slate-400 text-[11px]">
+                          {new Date(m.createdAt).toLocaleTimeString()}
+                        </td>
+                        <td className="py-2 text-white font-medium">
+                          {m.productName} ({m.sku})
+                        </td>
                         <td className="py-2">
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-800 border border-slate-700 text-slate-300">
                             {m.type}
@@ -279,7 +292,9 @@ export function OperationalDashboard() {
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>Multi-Tenant Organization Scoping: Active & Verified</span>
             </div>
-            <span className="font-mono text-[10px] text-slate-500">PostgreSQL 16 • Neon Cloud SSL</span>
+            <span className="font-mono text-[10px] text-slate-500">
+              PostgreSQL 16 • Neon Cloud SSL
+            </span>
           </div>
         </div>
       </div>

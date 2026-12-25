@@ -3,12 +3,7 @@ import { ProductDto } from './catalog.types.js';
 import { WarehouseDto } from './inventory.types.js';
 
 export type PurchaseOrderStatus =
-  | 'DRAFT'
-  | 'SUBMITTED'
-  | 'APPROVED'
-  | 'PARTIALLY_RECEIVED'
-  | 'COMPLETED'
-  | 'CANCELLED';
+  'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'PARTIALLY_RECEIVED' | 'COMPLETED' | 'CANCELLED';
 
 // ==========================================
 // Supplier

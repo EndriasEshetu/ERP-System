@@ -28,7 +28,11 @@ export class AppError extends Error {
 }
 
 export class BadRequestError extends AppError {
-  constructor(message: string = 'Bad request', code: string = 'BAD_REQUEST', errors: ApiErrorItem[] = []) {
+  constructor(
+    message: string = 'Bad request',
+    code: string = 'BAD_REQUEST',
+    errors: ApiErrorItem[] = []
+  ) {
     super(message, HTTP_STATUS.BAD_REQUEST, code, errors);
   }
 }
@@ -52,7 +56,11 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message: string = 'Resource conflict', code: string = 'CONFLICT', errors: ApiErrorItem[] = []) {
+  constructor(
+    message: string = 'Resource conflict',
+    code: string = 'CONFLICT',
+    errors: ApiErrorItem[] = []
+  ) {
     super(message, HTTP_STATUS.CONFLICT, code, errors);
   }
 }
@@ -64,7 +72,10 @@ export class ValidationError extends AppError {
 }
 
 export class TooManyRequestsError extends AppError {
-  constructor(message: string = 'Too many requests, please try again later', code: string = 'TOO_MANY_REQUESTS') {
+  constructor(
+    message: string = 'Too many requests, please try again later',
+    code: string = 'TOO_MANY_REQUESTS'
+  ) {
     super(message, HTTP_STATUS.TOO_MANY_REQUESTS, code);
   }
 }

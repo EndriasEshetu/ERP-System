@@ -37,4 +37,3 @@ healthRouter.get('/', async (_req: Request, res: Response<ApiResponse<HealthStat
   const statusCode = isDbConnected ? HTTP_STATUS.OK : HTTP_STATUS.SERVICE_UNAVAILABLE;
   res.status(statusCode).json(response);
 });
-

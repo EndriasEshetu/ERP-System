@@ -60,7 +60,10 @@ export async function deleteWarehouse(id: string): Promise<void> {
 // ==========================================
 // Inventory & Stock Levels API
 // ==========================================
-export async function fetchStockLevels(warehouseId?: string, productId?: string): Promise<StockLevelDto[]> {
+export async function fetchStockLevels(
+  warehouseId?: string,
+  productId?: string
+): Promise<StockLevelDto[]> {
   const params = new URLSearchParams();
   if (warehouseId) params.append('warehouseId', warehouseId);
   if (productId) params.append('productId', productId);
@@ -84,7 +87,9 @@ export async function fetchStockMovements(limit = 50): Promise<StockMovementDto[
   return json.data;
 }
 
-export async function recordStockMovement(input: CreateStockMovementInput): Promise<StockMovementDto> {
+export async function recordStockMovement(
+  input: CreateStockMovementInput
+): Promise<StockMovementDto> {
   const res = await fetch(`${API_BASE}/inventory/movements`, {
     method: 'POST',
     headers: defaultHeaders,
@@ -146,7 +151,9 @@ export async function deleteSupplier(id: string): Promise<void> {
 // ==========================================
 // Purchase Orders & Goods Receiving API
 // ==========================================
-export async function fetchPurchaseOrders(status?: PurchaseOrderStatus): Promise<PurchaseOrderDto[]> {
+export async function fetchPurchaseOrders(
+  status?: PurchaseOrderStatus
+): Promise<PurchaseOrderDto[]> {
   const url = status ? `${API_BASE}/purchases?status=${status}` : `${API_BASE}/purchases`;
   const res = await fetch(url, {
     headers: defaultHeaders,
@@ -157,7 +164,9 @@ export async function fetchPurchaseOrders(status?: PurchaseOrderStatus): Promise
   return json.data;
 }
 
-export async function createPurchaseOrder(input: CreatePurchaseOrderInput): Promise<PurchaseOrderDto> {
+export async function createPurchaseOrder(
+  input: CreatePurchaseOrderInput
+): Promise<PurchaseOrderDto> {
   const res = await fetch(`${API_BASE}/purchases`, {
     method: 'POST',
     headers: defaultHeaders,
@@ -169,7 +178,10 @@ export async function createPurchaseOrder(input: CreatePurchaseOrderInput): Prom
   return json.data;
 }
 
-export async function updatePurchaseOrderStatus(id: string, status: PurchaseOrderStatus): Promise<PurchaseOrderDto> {
+export async function updatePurchaseOrderStatus(
+  id: string,
+  status: PurchaseOrderStatus
+): Promise<PurchaseOrderDto> {
   const res = await fetch(`${API_BASE}/purchases/${id}/status`, {
     method: 'PATCH',
     headers: defaultHeaders,

@@ -1,10 +1,5 @@
 import { useState, useEffect } from 'react';
-import {
-  ProductDto,
-  UnitOfMeasurementDto,
-  CategoryDto,
-  ProductType,
-} from '@erp/shared';
+import { ProductDto, UnitOfMeasurementDto, CategoryDto, ProductType } from '@erp/shared';
 import {
   fetchProducts,
   createProduct,
@@ -16,16 +11,7 @@ import {
   createCategory,
   deleteCategory,
 } from '../../services/catalog.service.js';
-import {
-  Package,
-  Ruler,
-  Tags,
-  Plus,
-  Trash2,
-  AlertCircle,
-  CheckCircle,
-  Search,
-} from 'lucide-react';
+import { Package, Ruler, Tags, Plus, Trash2, AlertCircle, CheckCircle, Search } from 'lucide-react';
 
 export function CatalogView() {
   const [activeTab, setActiveTab] = useState<'products' | 'uom' | 'categories'>('products');
@@ -300,7 +286,10 @@ export function CatalogView() {
           {showProductForm && (
             <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-6 backdrop-blur">
               <h3 className="text-sm font-semibold text-white mb-4">Create New Product</h3>
-              <form onSubmit={handleCreateProduct} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <form
+                onSubmit={handleCreateProduct}
+                className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs"
+              >
                 <div>
                   <label className="block text-slate-400 mb-1">SKU *</label>
                   <input
@@ -327,7 +316,9 @@ export function CatalogView() {
                   <label className="block text-slate-400 mb-1">Type</label>
                   <select
                     value={productForm.type}
-                    onChange={(e) => setProductForm({ ...productForm, type: e.target.value as ProductType })}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, type: e.target.value as ProductType })
+                    }
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
                   >
                     <option value="STORABLE">Storable (Stock Tracked)</option>
@@ -377,7 +368,9 @@ export function CatalogView() {
                     type="number"
                     step="0.01"
                     value={productForm.costPrice}
-                    onChange={(e) => setProductForm({ ...productForm, costPrice: parseFloat(e.target.value) || 0 })}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, costPrice: parseFloat(e.target.value) || 0 })
+                    }
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
                   />
                 </div>
@@ -387,7 +380,9 @@ export function CatalogView() {
                     type="number"
                     step="0.01"
                     value={productForm.salePrice}
-                    onChange={(e) => setProductForm({ ...productForm, salePrice: parseFloat(e.target.value) || 0 })}
+                    onChange={(e) =>
+                      setProductForm({ ...productForm, salePrice: parseFloat(e.target.value) || 0 })
+                    }
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
                   />
                 </div>
@@ -396,7 +391,12 @@ export function CatalogView() {
                   <input
                     type="number"
                     value={productForm.reorderPoint}
-                    onChange={(e) => setProductForm({ ...productForm, reorderPoint: parseInt(e.target.value, 10) || 0 })}
+                    onChange={(e) =>
+                      setProductForm({
+                        ...productForm,
+                        reorderPoint: parseInt(e.target.value, 10) || 0,
+                      })
+                    }
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
                   />
                 </div>
@@ -439,7 +439,8 @@ export function CatalogView() {
                 {products.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="p-8 text-center text-slate-500">
-                      No products found. Start by adding a Unit of Measurement and your first Product.
+                      No products found. Start by adding a Unit of Measurement and your first
+                      Product.
                     </td>
                   </tr>
                 ) : (
@@ -455,7 +456,9 @@ export function CatalogView() {
                       <td className="p-3 text-slate-400">{p.category?.name || '—'}</td>
                       <td className="p-3 text-slate-400">{p.uom?.symbol || '—'}</td>
                       <td className="p-3 text-right text-slate-300">${p.costPrice.toFixed(2)}</td>
-                      <td className="p-3 text-right text-emerald-400 font-medium">${p.salePrice.toFixed(2)}</td>
+                      <td className="p-3 text-right text-emerald-400 font-medium">
+                        ${p.salePrice.toFixed(2)}
+                      </td>
                       <td className="p-3 text-center">
                         <button
                           onClick={() => handleDeleteProduct(p.id)}
@@ -480,7 +483,10 @@ export function CatalogView() {
           {showUomForm && (
             <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-6 backdrop-blur">
               <h3 className="text-sm font-semibold text-white mb-4">Create Unit of Measurement</h3>
-              <form onSubmit={handleCreateUom} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <form
+                onSubmit={handleCreateUom}
+                className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs"
+              >
                 <div>
                   <label className="block text-slate-400 mb-1">Unit Name *</label>
                   <input
@@ -579,7 +585,10 @@ export function CatalogView() {
           {showCategoryForm && (
             <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-6 backdrop-blur">
               <h3 className="text-sm font-semibold text-white mb-4">Create Product Category</h3>
-              <form onSubmit={handleCreateCategory} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <form
+                onSubmit={handleCreateCategory}
+                className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs"
+              >
                 <div>
                   <label className="block text-slate-400 mb-1">Category Name *</label>
                   <input
@@ -657,7 +666,9 @@ export function CatalogView() {
                     <tr key={c.id} className="hover:bg-slate-800/30 transition">
                       <td className="p-3 text-white font-medium">{c.name}</td>
                       <td className="p-3 font-mono text-sky-400">{c.code || '—'}</td>
-                      <td className="p-3 text-slate-400">{c.children?.length || 0} subcategories</td>
+                      <td className="p-3 text-slate-400">
+                        {c.children?.length || 0} subcategories
+                      </td>
                       <td className="p-3 text-center">
                         <button
                           onClick={() => handleDeleteCategory(c.id)}

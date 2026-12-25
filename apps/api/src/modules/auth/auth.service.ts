@@ -3,11 +3,7 @@ import { AuthUserDto, SessionDto, UserStatus } from '@erp/shared';
 import { prisma } from '../../database/prisma.service.js';
 import { ConflictError, UnauthorizedError } from '../../shared/errors/app-error.js';
 import { hashPassword, comparePassword } from './auth.hasher.js';
-import {
-  generateSessionToken,
-  hashSessionToken,
-  isSessionExpired,
-} from './auth.session-utils.js';
+import { generateSessionToken, hashSessionToken, isSessionExpired } from './auth.session-utils.js';
 import { RegisterInput, LoginInput } from './auth.validation.js';
 
 export interface RequestClientMetadata {
@@ -37,13 +33,17 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new ConflictError('A user with this email address already exists', 'EMAIL_ALREADY_EXISTS', [
-        {
-          field: 'email',
-          message: 'An account with this email address is already registered',
-          code: 'EMAIL_ALREADY_EXISTS',
-        },
-      ]);
+      throw new ConflictError(
+        'A user with this email address already exists',
+        'EMAIL_ALREADY_EXISTS',
+        [
+          {
+            field: 'email',
+            message: 'An account with this email address is already registered',
+            code: 'EMAIL_ALREADY_EXISTS',
+          },
+        ]
+      );
     }
 
     // 2. Hash password securely (bcrypt salt factor 12)
@@ -139,7 +139,9 @@ export class AuthService {
    * Verifies that the session exists, is not revoked, and has not expired.
    * Updates lastActivityAt audit timestamp.
    */
-  async validateSession(rawToken: string): Promise<{ user: AuthUserDto; sessionId: string } | null> {
+  async validateSession(
+    rawToken: string
+  ): Promise<{ user: AuthUserDto; sessionId: string } | null> {
     const tokenHash = hashSessionToken(rawToken);
 
     const session = await prisma.session.findUnique({

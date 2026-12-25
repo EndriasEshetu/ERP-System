@@ -87,10 +87,7 @@ export class DashboardService {
 
     let lowStockCount = 0;
     for (const p of productsWithReorder) {
-      const stock = p.stockLevels.reduce(
-        (sum, sl) => sum + Number(sl.quantityOnHand),
-        0
-      );
+      const stock = p.stockLevels.reduce((sum, sl) => sum + Number(sl.quantityOnHand), 0);
       if (stock <= p.reorderPoint) {
         lowStockCount++;
       }

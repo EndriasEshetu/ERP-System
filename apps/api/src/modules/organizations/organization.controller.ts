@@ -7,7 +7,9 @@ import { UnauthorizedError } from '../../shared/errors/app-error.js';
 export class OrganizationController {
   async create(
     req: Request<unknown, unknown, CreateOrganizationBody>,
-    res: Response<ApiResponse<{ organization: OrganizationDto; membership: OrganizationMemberDto }>>,
+    res: Response<
+      ApiResponse<{ organization: OrganizationDto; membership: OrganizationMemberDto }>
+    >,
     next: NextFunction
   ): Promise<void> {
     try {

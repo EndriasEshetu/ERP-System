@@ -17,10 +17,17 @@ declare global {
  * Resolves organizationId strictly from the authenticated user's active OrganizationMember record.
  * Ignores client-supplied x-organization-id and x-user-id headers.
  */
-export async function tenantContext(req: Request, _res: Response, next: NextFunction): Promise<void> {
+export async function tenantContext(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> {
   try {
     if (!req.user?.id) {
-      throw new UnauthorizedError('Authentication required to resolve organization context', 'UNAUTHORIZED');
+      throw new UnauthorizedError(
+        'Authentication required to resolve organization context',
+        'UNAUTHORIZED'
+      );
     }
 
     const membership = await prisma.organizationMember.findUnique({

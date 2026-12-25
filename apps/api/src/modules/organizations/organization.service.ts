@@ -1,5 +1,10 @@
 import { Prisma } from '@prisma/client';
-import { OrganizationDto, OrganizationMemberDto, OrganizationStatus, MemberStatus } from '@erp/shared';
+import {
+  OrganizationDto,
+  OrganizationMemberDto,
+  OrganizationStatus,
+  MemberStatus,
+} from '@erp/shared';
 import { prisma } from '../../database/prisma.service.js';
 import { ConflictError, NotFoundError } from '../../shared/errors/app-error.js';
 import { CreateOrganizationBody } from './organization.validation.js';
@@ -39,7 +44,13 @@ export class OrganizationService {
           throw new ConflictError(
             `Organization slug "${slug}" is already in use`,
             'ORGANIZATION_SLUG_EXISTS',
-            [{ field: 'slug', message: 'Organization slug is already in use', code: 'ORGANIZATION_SLUG_EXISTS' }]
+            [
+              {
+                field: 'slug',
+                message: 'Organization slug is already in use',
+                code: 'ORGANIZATION_SLUG_EXISTS',
+              },
+            ]
           );
         }
 
@@ -84,7 +95,13 @@ export class OrganizationService {
           throw new ConflictError(
             `Organization slug "${slug}" is already in use`,
             'ORGANIZATION_SLUG_EXISTS',
-            [{ field: 'slug', message: 'Organization slug is already in use', code: 'ORGANIZATION_SLUG_EXISTS' }]
+            [
+              {
+                field: 'slug',
+                message: 'Organization slug is already in use',
+                code: 'ORGANIZATION_SLUG_EXISTS',
+              },
+            ]
           );
         }
         if (target.includes('user_id')) {

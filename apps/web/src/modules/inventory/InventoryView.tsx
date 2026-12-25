@@ -229,13 +229,20 @@ export function InventoryView() {
       {/* MODAL: Record Stock Movement */}
       {showMovementModal && (
         <div className="bg-slate-900/95 border border-slate-800 rounded-xl p-6 backdrop-blur space-y-4">
-          <h3 className="text-sm font-semibold text-white">Record Stock Transaction (ACID Ledger)</h3>
-          <form onSubmit={handleCreateMovement} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <h3 className="text-sm font-semibold text-white">
+            Record Stock Transaction (ACID Ledger)
+          </h3>
+          <form
+            onSubmit={handleCreateMovement}
+            className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs"
+          >
             <div>
               <label className="block text-slate-400 mb-1">Movement Type *</label>
               <select
                 value={movementForm.type}
-                onChange={(e) => setMovementForm({ ...movementForm, type: e.target.value as MovementType })}
+                onChange={(e) =>
+                  setMovementForm({ ...movementForm, type: e.target.value as MovementType })
+                }
                 className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
               >
                 <option value="RECEIPT">Inbound Receipt (Increase Stock)</option>
@@ -268,17 +275,23 @@ export function InventoryView() {
                 min="0.001"
                 step="any"
                 value={movementForm.quantity}
-                onChange={(e) => setMovementForm({ ...movementForm, quantity: parseFloat(e.target.value) || 0 })}
+                onChange={(e) =>
+                  setMovementForm({ ...movementForm, quantity: parseFloat(e.target.value) || 0 })
+                }
                 className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
               />
             </div>
-            {(movementForm.type === 'DELIVERY' || movementForm.type === 'INTERNAL' || movementForm.type === 'ADJUSTMENT_OUT') && (
+            {(movementForm.type === 'DELIVERY' ||
+              movementForm.type === 'INTERNAL' ||
+              movementForm.type === 'ADJUSTMENT_OUT') && (
               <div>
                 <label className="block text-slate-400 mb-1">Source Warehouse *</label>
                 <select
                   required
                   value={movementForm.sourceWarehouseId}
-                  onChange={(e) => setMovementForm({ ...movementForm, sourceWarehouseId: e.target.value })}
+                  onChange={(e) =>
+                    setMovementForm({ ...movementForm, sourceWarehouseId: e.target.value })
+                  }
                   className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
                 >
                   <option value="">Select source warehouse...</option>
@@ -290,13 +303,17 @@ export function InventoryView() {
                 </select>
               </div>
             )}
-            {(movementForm.type === 'RECEIPT' || movementForm.type === 'INTERNAL' || movementForm.type === 'ADJUSTMENT_IN') && (
+            {(movementForm.type === 'RECEIPT' ||
+              movementForm.type === 'INTERNAL' ||
+              movementForm.type === 'ADJUSTMENT_IN') && (
               <div>
                 <label className="block text-slate-400 mb-1">Destination Warehouse *</label>
                 <select
                   required
                   value={movementForm.destWarehouseId}
-                  onChange={(e) => setMovementForm({ ...movementForm, destWarehouseId: e.target.value })}
+                  onChange={(e) =>
+                    setMovementForm({ ...movementForm, destWarehouseId: e.target.value })
+                  }
                   className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
                 >
                   <option value="">Select destination warehouse...</option>
@@ -314,7 +331,9 @@ export function InventoryView() {
                 type="text"
                 placeholder="e.g. INVOICE-1002, AUDIT-01"
                 value={movementForm.referenceNumber}
-                onChange={(e) => setMovementForm({ ...movementForm, referenceNumber: e.target.value })}
+                onChange={(e) =>
+                  setMovementForm({ ...movementForm, referenceNumber: e.target.value })
+                }
                 className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
               />
             </div>
@@ -366,7 +385,8 @@ export function InventoryView() {
               {levels.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-slate-500">
-                    No active stock records yet. Click "Record Stock Movement" to receive stock into a warehouse.
+                    No active stock records yet. Click "Record Stock Movement" to receive stock into
+                    a warehouse.
                   </td>
                 </tr>
               ) : (
@@ -374,12 +394,20 @@ export function InventoryView() {
                   const isLow = lvl.quantityOnHand <= (lvl.product?.reorderPoint || 10);
                   return (
                     <tr key={lvl.id} className="hover:bg-slate-800/30 transition">
-                      <td className="p-3 font-mono text-sky-400 font-semibold">{lvl.product?.sku}</td>
+                      <td className="p-3 font-mono text-sky-400 font-semibold">
+                        {lvl.product?.sku}
+                      </td>
                       <td className="p-3 text-white font-medium">{lvl.product?.name}</td>
-                      <td className="p-3 text-slate-400">{lvl.warehouse?.name} ({lvl.warehouse?.code})</td>
-                      <td className="p-3 text-right text-white font-mono font-semibold">{lvl.quantityOnHand}</td>
+                      <td className="p-3 text-slate-400">
+                        {lvl.warehouse?.name} ({lvl.warehouse?.code})
+                      </td>
+                      <td className="p-3 text-right text-white font-mono font-semibold">
+                        {lvl.quantityOnHand}
+                      </td>
                       <td className="p-3 text-right text-slate-400 font-mono">{lvl.reservedQty}</td>
-                      <td className="p-3 text-right text-emerald-400 font-mono font-bold">{lvl.availableQty}</td>
+                      <td className="p-3 text-right text-emerald-400 font-mono font-bold">
+                        {lvl.availableQty}
+                      </td>
                       <td className="p-3 text-center">
                         {isLow ? (
                           <span className="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">
@@ -426,9 +454,12 @@ export function InventoryView() {
                   <tr key={m.id} className="hover:bg-slate-800/30 transition">
                     <td className="p-3 text-slate-400">{new Date(m.createdAt).toLocaleString()}</td>
                     <td className="p-3 font-mono text-sky-400">{m.referenceNumber || 'MANUAL'}</td>
-                    <td className="p-3 text-white font-medium">{m.product?.name} ({m.product?.sku})</td>
+                    <td className="p-3 text-white font-medium">
+                      {m.product?.name} ({m.product?.sku})
+                    </td>
                     <td className="p-3 text-slate-300">
-                      {m.sourceWarehouse ? m.sourceWarehouse.name : '—'} ➔ {m.destWarehouse ? m.destWarehouse.name : '—'}
+                      {m.sourceWarehouse ? m.sourceWarehouse.name : '—'} ➔{' '}
+                      {m.destWarehouse ? m.destWarehouse.name : '—'}
                     </td>
                     <td className="p-3">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 border border-slate-700 text-slate-300">
@@ -457,7 +488,10 @@ export function InventoryView() {
           {showWarehouseModal && (
             <div className="bg-slate-900/95 border border-slate-800 rounded-xl p-6 backdrop-blur">
               <h3 className="text-sm font-semibold text-white mb-4">Create New Warehouse</h3>
-              <form onSubmit={handleCreateWarehouse} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <form
+                onSubmit={handleCreateWarehouse}
+                className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs"
+              >
                 <div>
                   <label className="block text-slate-400 mb-1">Warehouse Name *</label>
                   <input
@@ -485,7 +519,9 @@ export function InventoryView() {
                   <input
                     type="text"
                     value={warehouseForm.address}
-                    onChange={(e) => setWarehouseForm({ ...warehouseForm, address: e.target.value })}
+                    onChange={(e) =>
+                      setWarehouseForm({ ...warehouseForm, address: e.target.value })
+                    }
                     placeholder="Street, City, Zip"
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
                   />
@@ -495,7 +531,9 @@ export function InventoryView() {
                     type="checkbox"
                     id="isDefault"
                     checked={warehouseForm.isDefault}
-                    onChange={(e) => setWarehouseForm({ ...warehouseForm, isDefault: e.target.checked })}
+                    onChange={(e) =>
+                      setWarehouseForm({ ...warehouseForm, isDefault: e.target.checked })
+                    }
                     className="rounded bg-slate-800 border-slate-700"
                   />
                   <label htmlFor="isDefault" className="text-slate-300 text-xs">
@@ -536,7 +574,8 @@ export function InventoryView() {
                 {warehouses.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-slate-500">
-                      No warehouses created yet. Click "Add Warehouse" to establish your first facility.
+                      No warehouses created yet. Click "Add Warehouse" to establish your first
+                      facility.
                     </td>
                   </tr>
                 ) : (

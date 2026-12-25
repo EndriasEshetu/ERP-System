@@ -19,7 +19,11 @@ declare global {
  * and attaches authenticated user context to the request.
  * Does not block unauthenticated requests; downstream route handlers or requireAuth guard as needed.
  */
-export async function authenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {
+export async function authenticate(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> {
   try {
     const rawToken = extractSessionToken(req);
 

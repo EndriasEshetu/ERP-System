@@ -1,6 +1,7 @@
 # 07 - API Conventions
 
 ## 1. Base Path & Transport
+
 - **Prefix:** `/api/v1` (`Implemented` via `env.API_PREFIX` in [env.config.ts](../apps/api/src/config/env.config.ts)).
 - **Auth Transport:** HTTP-only cookie (`erp_session`) with `credentials: 'include'` on browser requests; `Authorization: Bearer <token>` supported as fallback for API/test clients (`Implemented` in [auth.cookie.ts](../apps/api/src/modules/auth/auth.cookie.ts)).
 
@@ -9,6 +10,7 @@
 Defined in [api.types.ts](../packages/shared/src/types/api.types.ts):
 
 **Success Response (`ApiResponse<T>`):**
+
 ```json
 {
   "success": true,
@@ -18,6 +20,7 @@ Defined in [api.types.ts](../packages/shared/src/types/api.types.ts):
 ```
 
 **Paginated Response (`PaginatedApiResponse<T>`):**
+
 ```json
 {
   "success": true,
@@ -30,6 +33,7 @@ Defined in [api.types.ts](../packages/shared/src/types/api.types.ts):
 ```
 
 **Error Response (`ApiErrorResponse`):**
+
 ```json
 {
   "success": false,
@@ -43,10 +47,12 @@ Defined in [api.types.ts](../packages/shared/src/types/api.types.ts):
 ## 3. Error Handling & Input Validation
 
 ### Standard Pattern (`Implemented` in `auth`, `Proposed` for all other modules)
+
 - **Validation:** Use `validateBody(zodSchema)` middleware (or query/param equivalents) so invalid payloads throw `ZodError` and are formatted uniformly as `422 Unprocessable Entity` by [errorHandler.middleware.ts](../apps/api/src/middleware/errorHandler.middleware.ts).
 - **Operational Errors:** Services and controllers should throw subclasses of `AppError` (`BadRequestError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `ValidationError`) from [app-error.ts](../apps/api/src/shared/errors/app-error.ts) and pass errors to `next(error)`.
 
 ### Current Compliance Gaps (`Partial`)
+
 1. **Unvalidated business controllers:** Only `auth` uses Zod (`auth.validation.ts`). Controllers for `uom`, `categories`, `products`, `warehouses`, `inventory`, `suppliers`, `purchases`, and `notifications` perform manual `if (!field)` checks and return ad-hoc `400`/`500` JSON without `errors[]` or `next(error)`.
 2. **Error leakage risk:** Services throw plain `new Error(...)`, which controllers catch and return as `400` or `500` without structured error codes.
 3. **Frontend API client inconsistency:**

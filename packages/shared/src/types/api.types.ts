@@ -47,4 +47,3 @@ export interface PaginatedData<T> {
  * Paginated API response.
  */
 export type PaginatedApiResponse<T> = ApiResponse<PaginatedData<T>>;
-

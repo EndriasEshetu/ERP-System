@@ -280,7 +280,9 @@ export function ProcurementView() {
       {/* MODAL: Create Purchase Order */}
       {showPoModal && (
         <div className="bg-slate-900/95 border border-slate-800 rounded-xl p-6 backdrop-blur space-y-4">
-          <h3 className="text-sm font-semibold text-white">Create Purchase Order (P2P Procurement)</h3>
+          <h3 className="text-sm font-semibold text-white">
+            Create Purchase Order (P2P Procurement)
+          </h3>
           <form onSubmit={handleCreatePo} className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -345,21 +347,29 @@ export function ProcurementView() {
                       value={item.orderedQty}
                       onChange={(e) => {
                         const newItems = [...poForm.items];
-                        newItems[idx] = { ...newItems[idx]!, orderedQty: parseFloat(e.target.value) || 1 };
+                        newItems[idx] = {
+                          ...newItems[idx]!,
+                          orderedQty: parseFloat(e.target.value) || 1,
+                        };
                         setPoForm({ ...poForm, items: newItems });
                       }}
                       className="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-500 text-[10px] mb-0.5">Unit Price ($)</label>
+                    <label className="block text-slate-500 text-[10px] mb-0.5">
+                      Unit Price ($)
+                    </label>
                     <input
                       type="number"
                       step="0.01"
                       value={item.unitPrice}
                       onChange={(e) => {
                         const newItems = [...poForm.items];
-                        newItems[idx] = { ...newItems[idx]!, unitPrice: parseFloat(e.target.value) || 0 };
+                        newItems[idx] = {
+                          ...newItems[idx]!,
+                          unitPrice: parseFloat(e.target.value) || 0,
+                        };
                         setPoForm({ ...poForm, items: newItems });
                       }}
                       className="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-white"
@@ -404,7 +414,9 @@ export function ProcurementView() {
         <div className="bg-slate-900/95 border border-slate-800 rounded-xl p-6 backdrop-blur space-y-4">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div>
-              <h3 className="text-sm font-semibold text-white">Receive Goods (GRN) – {receivingPo.orderNumber}</h3>
+              <h3 className="text-sm font-semibold text-white">
+                Receive Goods (GRN) – {receivingPo.orderNumber}
+              </h3>
               <p className="text-xs text-slate-400">Supplier: {receivingPo.supplier?.name}</p>
             </div>
             <span className="px-2 py-0.5 rounded text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20">
@@ -432,10 +444,15 @@ export function ProcurementView() {
             <div className="border border-slate-800 rounded-lg p-3 space-y-2 bg-slate-950/40">
               <span className="font-semibold text-white">Items to Receive into Inventory</span>
               {receivingPo.items.map((it, idx) => (
-                <div key={it.id} className="flex items-center justify-between gap-4 p-2 bg-slate-900/80 rounded border border-slate-800">
+                <div
+                  key={it.id}
+                  className="flex items-center justify-between gap-4 p-2 bg-slate-900/80 rounded border border-slate-800"
+                >
                   <div>
                     <span className="font-semibold text-white">{it.product?.name}</span>
-                    <span className="text-slate-400 font-mono text-[10px] ml-2">({it.product?.sku})</span>
+                    <span className="text-slate-400 font-mono text-[10px] ml-2">
+                      ({it.product?.sku})
+                    </span>
                     <p className="text-[10px] text-slate-500">
                       Ordered: {it.orderedQty} | Already Received: {it.receivedQty}
                     </p>
@@ -520,17 +537,27 @@ export function ProcurementView() {
                   <tr key={po.id} className="hover:bg-slate-800/30 transition">
                     <td className="p-3 font-mono text-sky-400 font-semibold">{po.orderNumber}</td>
                     <td className="p-3 text-white font-medium">{po.supplier?.name}</td>
-                    <td className="p-3 text-slate-400">{new Date(po.orderDate).toLocaleDateString()}</td>
+                    <td className="p-3 text-slate-400">
+                      {new Date(po.orderDate).toLocaleDateString()}
+                    </td>
                     <td className="p-3 text-slate-300">{po.items.length} line item(s)</td>
-                    <td className="p-3 text-right font-mono font-bold text-emerald-400">${po.totalAmount.toFixed(2)}</td>
+                    <td className="p-3 text-right font-mono font-bold text-emerald-400">
+                      ${po.totalAmount.toFixed(2)}
+                    </td>
                     <td className="p-3 text-center">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                        po.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                        po.status === 'APPROVED' ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20' :
-                        po.status === 'PARTIALLY_RECEIVED' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' :
-                        po.status === 'SUBMITTED' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                        'bg-slate-800 text-slate-400'
-                      }`}>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                          po.status === 'COMPLETED'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                            : po.status === 'APPROVED'
+                              ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20'
+                              : po.status === 'PARTIALLY_RECEIVED'
+                                ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                                : po.status === 'SUBMITTED'
+                                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                                  : 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
                         {po.status}
                       </span>
                     </td>
@@ -584,8 +611,13 @@ export function ProcurementView() {
         <div className="space-y-4">
           {showSupplierModal && (
             <div className="bg-slate-900/95 border border-slate-800 rounded-xl p-6 backdrop-blur">
-              <h3 className="text-sm font-semibold text-white mb-4">Register New Supplier / Vendor</h3>
-              <form onSubmit={handleCreateSupplier} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <h3 className="text-sm font-semibold text-white mb-4">
+                Register New Supplier / Vendor
+              </h3>
+              <form
+                onSubmit={handleCreateSupplier}
+                className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs"
+              >
                 <div>
                   <label className="block text-slate-400 mb-1">Supplier Name *</label>
                   <input
@@ -633,7 +665,9 @@ export function ProcurementView() {
                   <input
                     type="text"
                     value={supplierForm.paymentTerms}
-                    onChange={(e) => setSupplierForm({ ...supplierForm, paymentTerms: e.target.value })}
+                    onChange={(e) =>
+                      setSupplierForm({ ...supplierForm, paymentTerms: e.target.value })
+                    }
                     placeholder="e.g. Net 30, Due on Receipt"
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"
                   />
@@ -682,7 +716,8 @@ export function ProcurementView() {
                 {suppliers.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-slate-500">
-                      No suppliers registered yet. Click "Add Supplier" to create your vendor records.
+                      No suppliers registered yet. Click "Add Supplier" to create your vendor
+                      records.
                     </td>
                   </tr>
                 ) : (

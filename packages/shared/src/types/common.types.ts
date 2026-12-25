@@ -27,4 +27,3 @@ export interface AuthenticatedUser {
   organizationId?: string;
   roles?: string[];
 }
-

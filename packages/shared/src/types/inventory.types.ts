@@ -1,12 +1,7 @@
 import { TenantScopedEntity } from './common.types.js';
 import { ProductDto } from './catalog.types.js';
 
-export type MovementType =
-  | 'RECEIPT'
-  | 'DELIVERY'
-  | 'INTERNAL'
-  | 'ADJUSTMENT_IN'
-  | 'ADJUSTMENT_OUT';
+export type MovementType = 'RECEIPT' | 'DELIVERY' | 'INTERNAL' | 'ADJUSTMENT_IN' | 'ADJUSTMENT_OUT';
 
 // ==========================================
 // Warehouse

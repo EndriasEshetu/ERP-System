@@ -39,8 +39,7 @@ export const organizationService = {
     });
 
     const json = (await res.json()) as
-      | ApiResponse<{ organization: OrganizationDto }>
-      | ApiErrorResponse;
+      ApiResponse<{ organization: OrganizationDto }> | ApiErrorResponse;
 
     if (!res.ok || !json.success) {
       const err = json as ApiErrorResponse;

@@ -23,11 +23,7 @@ export const createOrganizationSchema = z.object({
 
 export type CreateOrganizationBody = z.infer<typeof createOrganizationSchema>;
 
-export function validateCreateOrganization(
-  req: Request,
-  _res: Response,
-  next: NextFunction
-): void {
+export function validateCreateOrganization(req: Request, _res: Response, next: NextFunction): void {
   createOrganizationSchema
     .parseAsync(req.body)
     .then((parsed) => {
